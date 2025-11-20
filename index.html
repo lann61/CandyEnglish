@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candy English - 小学生英语闯关</title>
+    <style>
+        :root {
+            --bg-color: #FFF5F7;
+            --primary-pink: #FF9A9E;
+            --soft-blue: #A1C4FD;
+            --mint-green: #84FAB0;
+            --lemon-yellow: #F6D365;
+            --text-color: #555;
+            --card-bg: #FFFFFF;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(120deg, #fccb90 0%, #d57eeb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-color);
+        }
+
+        /* 容器与通用样式 */
+        .app-container {
+            width: 90%;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border: 8px solid white;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Fredoka One', cursive;
+            color: var(--primary-pink);
+            text-shadow: 2px 2px 0px white;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s;
+            color: white;
+            margin: 10px;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.1);
+            font-family: 'Fredoka One', cursive;
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.1);
+        }
+
+        .btn-pink { background-color: var(--primary-pink); }
+        .btn-blue { background-color: var(--soft-blue); }
+        .btn-green { background-color: #48c6ef; }
+        
+        /* 关卡网格 */
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .level-btn {
+            background-color: white;
+            border: 3px solid var(--soft-blue);
+            color: var(--soft-blue);
+            aspect-ratio: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .level-btn.locked {
+            background-color: #eee;
+            border-color: #ccc;
+            color: #aaa;
+            cursor: not-allowed;
+        }
+        
+        .level-btn.locked::after {
+            content: "🔒";
+            font-size: 14px;
+        }
+
+        .level-btn:not(.locked):hover {
+            background-color: var(--soft-blue);
+            color: white;
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        .level-btn.completed {
+            background-color: var(--mint-green);
+            border-color: var(--mint-green);
+            color: white;
+        }
+
+        /* 游戏区域 */
+        .game-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 15px;
+            background-color: #eee;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--lemon-yellow), var(--primary-pink));
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .word-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            width: 80%;
+            border: 3px dashed var(--primary-pink);
+        }
+
+        .cn-word {
+            font-size: 32px;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .input-area input {
+            width: 70%;
+            padding: 15px;
+            font-size: 20px;
+            border: 3px solid #eee;
+            border-radius: 15px;
+            text-align: center;
+            outline: none;
+            color: var(--text-color);
+            font-family: 'Nunito', sans-serif;
+            font-weight: bold;
+        }
+
+        .input-area input:focus {
+            border-color: var(--soft-blue);
+        }
+
+        .feedback {
+            height: 30px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .feedback.correct { color: var(--mint-green); }
+        .feedback.wrong { color: var(--primary-pink); }
+
+        /* 结算画面 */
+        .result-screen {
+            display: none;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .stars {
+            font-size: 50px;
+            margin: 10px 0;
+        }
+
+        /* 动画 */
+        @keyframes popIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        .shake-anim {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* 标签 */
+        .category-tag {
+            background: var(--lemon-yellow);
+            padding: 5px 15px;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- 主页：选关界面 -->
+        <div id="home-screen">
+            <h1>🍬 Candy English</h1>
+            <p>Learning is sweet!</p>
+            
+            <div class="level-grid" id="level-grid">
+                <!-- 关卡按钮将由 JS 生成 -->
+            </div>
+            
+            <div style="margin-top:30px; font-size: 12px; color: #666;">
+                完成上一关解锁下一关哦！
+            </div>
+            <button class="btn btn-blue" onclick="resetProgress()">重置进度</button>
+        </div>
+
+        <!-- 游戏界面 -->
+        <div id="game-screen" class="game-screen">
+            <div style="display:flex; justify-content:space-between; width:100%;">
+                <button class="btn btn-pink" style="padding: 5px 15px; font-size:14px;" onclick="goHome()">Quit</button>
+                <div class="category-tag" id="current-category">Category</div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+
+            <div class="word-card">
+                <h2 class="cn-word" id="question-word">你好</h2>
+                <div style="font-size:14px; color:#aaa;">Translate to English</div>
+            </div>
+
+            <div class="input-area">
+                <input type="text" id="answer-input" placeholder="Type here..." autocomplete="off">
+                <div class="feedback" id="feedback-msg"></div>
+            </div>
+
+            <button class="btn btn-blue" onclick="checkAnswer()">Check 🍭</button>
+        </div>
+
+        <!-- 结算界面 -->
+        <div id="result-screen" class="result-screen">
+            <h1>Sweet! 🎉</h1>
+            <div class="stars">⭐⭐⭐</div>
+            <p id="result-text">You finished Level 1!</p>
+            <button class="btn btn-green" id="next-level-btn" onclick="nextLevel()">Next Level</button>
+            <button class="btn btn-pink" onclick="goHome()">Home</button>
+        </div>
+
+    </div>
+
+<script>
+    /**
+     * 课程数据配置
+     * 涵盖：日常交流、旅游英语、基础商务/职业
+     */
+    const courses = [
+        // Level 1-8: 日常基础
+        { id: 1, category: "Daily Basics", words: [{cn:"你好", en:"hello"}, {cn:"再见", en:"goodbye"}, {cn:"谢谢", en:"thank you"}, {cn:"是的", en:"yes"}, {cn:"不", en:"no"}] },
+        { id: 2, category: "Numbers", words: [{cn:"一", en:"one"}, {cn:"二", en:"two"}, {cn:"三", en:"three"}, {cn:"十", en:"ten"}, {cn:"一百", en:"hundred"}] },
+        { id: 3, category: "Colors", words: [{cn:"红色", en:"red"}, {cn:"蓝色", en:"blue"}, {cn:"绿色", en:"green"}, {cn:"黄色", en:"yellow"}, {cn:"白色", en:"white"}] },
+        { id: 4, category: "Family", words: [{cn:"妈妈", en:"mother"}, {cn:"爸爸", en:"father"}, {cn:"姐姐/妹妹", en:"sister"}, {cn:"哥哥/弟弟", en:"brother"}, {cn:"家", en:"home"}] },
+        { id: 5, category: "Food 1", words: [{cn:"苹果", en:"apple"}, {cn:"香蕉", en:"banana"}, {cn:"水", en:"water"}, {cn:"牛奶", en:"milk"}, {cn:"面包", en:"bread"}] },
+        { id: 6, category: "Animals", words: [{cn:"猫", en:"cat"}, {cn:"狗", en:"dog"}, {cn:"熊猫", en:"panda"}, {cn:"老虎", en:"tiger"}, {cn:"鸟", en:"bird"}] },
+        { id: 7, category: "Body", words: [{cn:"头", en:"head"}, {cn:"手", en:"hand"}, {cn:"眼睛", en:"eye"}, {cn:"嘴巴", en:"mouth"}, {cn:"腿", en:"leg"}] },
+        { id: 8, category: "School", words: [{cn:"书", en:"book"}, {cn:"笔", en:"pen"}, {cn:"老师", en:"teacher"}, {cn:"学生", en:"student"}, {cn:"学校", en:"school"}] },
+        
+        // Level 9-14: 旅游英语
+        { id: 9, category: "Travel - Vehicles", words: [{cn:"公共汽车", en:"bus"}, {cn:"出租车", en:"taxi"}, {cn:"火车", en:"train"}, {cn:"自行车", en:"bike"}, {cn:"汽车", en:"car"}] },
+        { id: 10, category: "Travel - Airport", words: [{cn:"飞机", en:"plane"}, {cn:"机场", en:"airport"}, {cn:"护照", en:"passport"}, {cn:"票", en:"ticket"}, {cn:"行李", en:"bag"}] },
+        { id: 11, category: "Travel - Hotel", words: [{cn:"旅馆/酒店", en:"hotel"}, {cn:"房间", en:"room"}, {cn:"床", en:"bed"}, {cn:"钥匙", en:"key"}, {cn:"浴室", en:"bathroom"}] },
+        { id: 12, category: "Travel - Places", words: [{cn:"公园", en:"park"}, {cn:"动物园", en:"zoo"}, {cn:"商店", en:"shop"}, {cn:"海滩", en:"beach"}, {cn:"城市", en:"city"}] },
+        { id: 13, category: "Travel - Directions", words: [{cn:"左", en:"left"}, {cn:"右", en:"right"}, {cn:"向上", en:"up"}, {cn:"向下", en:"down"}, {cn:"地图", en:"map"}] },
+        { id: 14, category: "Travel - Weather", words: [{cn:"晴朗的", en:"sunny"}, {cn:"多雨的", en:"rainy"}, {cn:"热", en:"hot"}, {cn:"冷", en:"cold"}, {cn:"雪", en:"snow"}] },
+
+        // Level 15-20: 少儿商务/职业/金钱
+        { id: 15, category: "Jobs 1", words: [{cn:"医生", en:"doctor"}, {cn:"护士", en:"nurse"}, {cn:"警察", en:"police"}, {cn:"厨师", en:"cook"}, {cn:"司机", en:"driver"}] },
+        { id: 16, category: "Jobs 2", words: [{cn:"老板", en:"boss"}, {cn:"工人", en:"worker"}, {cn:"歌手", en:"singer"}, {cn:"农民", en:"farmer"}, {cn:"艺术家", en:"artist"}] },
+        { id: 17, category: "Office Items", words: [{cn:"桌子", en:"desk"}, {cn:"椅子", en:"chair"}, {cn:"纸", en:"paper"}, {cn:"电话", en:"phone"}, {cn:"电脑", en:"computer"}] },
+        { id: 18, category: "Money & Shop", words: [{cn:"钱", en:"money"}, {cn:"硬币", en:"coin"}, {cn:"银行", en:"bank"}, {cn:"购买", en:"buy"}, {cn:"出售", en:"sell"}] },
+        { id: 19, category: "Technology", words: [{cn:"互联网", en:"internet"}, {cn:"电子邮件", en:"email"}, {cn:"游戏", en:"game"}, {cn:"机器人", en:"robot"}, {cn:"鼠标", en:"mouse"}] },
+        { id: 20, category: "Business Comm", words: [{cn:"会议", en:"meeting"}, {cn:"团队", en:"team"}, {cn:"计划", en:"plan"}, {cn:"主意/想法", en:"idea"}, {cn:"工作", en:"job"}] }
+    ];
+
+    // 状态变量
+    let currentLevelIndex = 0;
+    let currentQuestionIndex = 0;
+    let currentLevelData = null;
+    let unlockedLevel = parseInt(localStorage.getItem('candyEnglishUnlock')) || 1;
+
+    // DOM 元素
+    const homeScreen = document.getElementById('home-screen');
+    const gameScreen = document.getElementById('game-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const levelGrid = document.getElementById('level-grid');
+    const questionWord = document.getElementById('question-word');
+    const answerInput = document.getElementById('answer-input');
+    const feedbackMsg = document.getElementById('feedback-msg');
+    const progressBar = document.getElementById('progress-fill');
+    const currentCategory = document.getElementById('current-category');
+    const nextLevelBtn = document.getElementById('next-level-btn');
+
+    // 初始化
+    init();
+
+    function init() {
+        renderLevelGrid();
+        
+        // 监听回车键
+        answerInput.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                checkAnswer();
+            }
+        });
+    }
+
+    // 渲染关卡按钮
+    function renderLevelGrid() {
+        levelGrid.innerHTML = '';
+        courses.forEach((course, index) => {
+            const btn = document.createElement('div');
+            btn.classList.add('level-btn');
+            btn.innerText = course.id;
+            
+            if (course.id <= unlockedLevel) {
+                btn.onclick = () => startLevel(index);
+                if (course.id < unlockedLevel) {
+                    btn.classList.add('completed');
+                    btn.innerHTML += ' ✅';
+                    btn.style.fontSize = '16px';
+                }
+            } else {
+                btn.classList.add('locked');
+            }
+            levelGrid.appendChild(btn);
+        });
+    }
+
+    // 开始关卡
+    function startLevel(index) {
+        currentLevelIndex = index;
+        currentLevelData = courses[index];
+        currentQuestionIndex = 0;
+        
+        homeScreen.style.display = 'none';
+        resultScreen.style.display = 'none';
+        gameScreen.style.display = 'flex';
+        
+        currentCategory.innerText = `${currentLevelData.id}. ${currentLevelData.category}`;
+        loadQuestion();
+    }
+
+    // 加载题目
+    function loadQuestion() {
+        const word = currentLevelData.words[currentQuestionIndex];
+        questionWord.innerText = word.cn;
+        answerInput.value = '';
+        answerInput.focus();
+        feedbackMsg.innerText = '';
+        feedbackMsg.className = 'feedback';
+        
+        // 更新进度条
+        const progress = (currentQuestionIndex / currentLevelData.words.length) * 100;
+        progressBar.style.width = `${progress}%`;
+    }
+
+    // 检查答案
+    function checkAnswer() {
+        const userAnswer = answerInput.value.trim().toLowerCase();
+        const correctAnswers = currentLevelData.words[currentQuestionIndex].en.toLowerCase();
+        // 处理可能的同义词或括号（这里简化处理，假设只有一个答案或用斜杠分隔）
+        // 简单版本直接匹配
+        
+        if (userAnswer === correctAnswers) {
+            // 答对
+            feedbackMsg.innerText = "Correct! ✨";
+            feedbackMsg.classList.add('correct');
+            playSound(true);
+            
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex >= currentLevelData.words.length) {
+                    showResult();
+                } else {
+                    loadQuestion();
+                }
+            }, 800);
+        } else {
+            // 答错
+            feedbackMsg.innerText = `Try again! Hint: ${correctAnswers[0]}...`;
+            feedbackMsg.classList.add('wrong');
+            answerInput.classList.add('shake-anim');
+            playSound(false);
+            
+            setTimeout(() => {
+                answerInput.classList.remove('shake-anim');
+            }, 400);
+        }
+    }
+
+    // 显示结算结果
+    function showResult() {
+        gameScreen.style.display = 'none';
+        resultScreen.style.display = 'block';
+        progressBar.style.width = '100%';
+        
+        const levelId = currentLevelData.id;
+        document.getElementById('result-text').innerText = `You finished Level ${levelId}!`;
+        
+        // 解锁下一关
+        if (levelId === unlockedLevel && unlockedLevel < 20) {
+            unlockedLevel++;
+            localStorage.setItem('candyEnglishUnlock', unlockedLevel);
+        }
+
+        // 最后一关特殊处理
+        if (levelId === 20) {
+            nextLevelBtn.style.display = 'none';
+            document.getElementById('result-text').innerText = "You are a Master of English! 🏆";
+        } else {
+            nextLevelBtn.style.display = 'inline-block';
+        }
+    }
+
+    // 进入下一关
+    function nextLevel() {
+        if (currentLevelIndex < courses.length - 1) {
+            startLevel(currentLevelIndex + 1);
+        }
+    }
+
+    // 返回主页
+    function goHome() {
+        gameScreen.style.display = 'none';
+        resultScreen.style.display = 'none';
+        homeScreen.style.display = 'block';
+        renderLevelGrid();
+    }
+
+    // 重置进度
+    function resetProgress() {
+        if(confirm("确定要清除所有进度重新开始吗？")) {
+            unlockedLevel = 1;
+            localStorage.setItem('candyEnglishUnlock', 1);
+            renderLevelGrid();
+        }
+    }
+
+    // 模拟音效 (使用 AudioContext 生成简单的 beep 音，无需外部文件)
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSound(isCorrect) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        
+        if (isCorrect) {
+            // 高音 Ding
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+            oscillator.frequency.exponentialRampToValueAtTime(1046.5, audioCtx.currentTime + 0.1); // C6
+            gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.3);
+        } else {
+            // 低音 Buzz
+            oscillator.type = 'sawtooth';
+            oscillator.frequency.setValueAtTime(150, audioCtx.currentTime);
+            oscillator.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.2);
+            gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.2);
+        }
+    }
+
+</script>
+</body>
+</html>
